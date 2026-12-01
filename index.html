@@ -7,128 +7,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<!-- Firebase (Firestore) untuk sinkronisasi skor siswa secara real-time -->
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<style>
-:root{
-  --navy:#1B1F3B; --navy2:#252A52; --cream:#FAF7F1; --ink:#20223B;
-  --amber:#F2A93B; --teal:#2A9D8F; --coral:#E76F51; --violet:#7B6EF6; --rose:#EF6C9B;
-  --lime:#8AC542; --sky:#3FA7D6;
-  --g1:#F2A93B; --g2:#2A9D8F; --g3:#E76F51; --g4:#7B6EF6; --g5:#EF6C9B; --g6:#3FA7D6; --g7:#8AC542;
-  --line:#E5E0D5;
-  box-sizing:border-box;
-}
-:root:not([data-theme="light"]){}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);}
-h1,h2,h3,.brand{font-family:'Fredoka',sans-serif}
-img,svg{max-width:100%}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:#fff;
-  display:flex;align-items:center;gap:6px;overflow-x:auto;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-nav .brand{font-weight:700;font-size:1.15rem;margin-right:14px;white-space:nowrap;color:var(--amber)}
-nav button{background:none;border:none;color:#cfd2ea;font:600 .85rem 'Inter',sans-serif;padding:8px 12px;
-  border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
-nav button:hover{background:rgba(255,255,255,.08);color:#fff}
-nav button.active{background:var(--amber);color:var(--navy)}
-section{display:none;min-height:70vh;padding:36px 0 60px}
-section.active{display:block}
-.hero{background:var(--navy);color:#fff;padding:56px 0 64px;margin-bottom:0}
-.hero .wrap{display:flex;flex-wrap:wrap;gap:36px;align-items:center}
-.hero h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;margin:0 0 12px;color:#fff}
-.hero p.tag{color:var(--amber);font-weight:600;margin:0 0 18px;font-size:1.02rem}
-.hero .desc{color:#cfd2ea;max-width:520px;line-height:1.6}
-.tiles-decor{display:flex;gap:10px;flex-wrap:wrap;max-width:220px}
-.mini-tile{width:60px;height:60px;border-radius:14px;display:flex;align-items:center;justify-content:center;
-  font-weight:700;color:#fff;font-size:.95rem;box-shadow:0 6px 14px rgba(0,0,0,.25)}
-.btnrow{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
-.btn{border:none;border-radius:10px;padding:13px 22px;font:600 .95rem 'Inter',sans-serif;cursor:pointer;
-  transition:transform .12s, box-shadow .12s}
-.btn:hover{transform:translateY(-2px)}
-.btn-primary{background:var(--amber);color:var(--navy)}
-.btn-primary:hover{box-shadow:0 8px 18px rgba(242,169,59,.35)}
-.btn-outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)}
-.btn-outline:hover{border-color:#fff}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}.hero .wrap{flex-direction:column;align-items:flex-start}}
-.section-title{font-size:1.5rem;margin:0 0 6px}
-.section-sub{color:#6b6f8a;margin:0 0 28px;max-width:640px;line-height:1.55}
-.stepline{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px}
-.stepdot{flex:none;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;
-  display:flex;align-items:center;justify-content:center;font-weight:700}
-.badge{display:inline-block;background:var(--navy);color:var(--amber);font-weight:600;font-size:.78rem;
-  padding:4px 10px;border-radius:999px;margin-bottom:8px}
-table.eqtable{width:100%;border-collapse:collapse;font-size:.92rem}
-table.eqtable th,table.eqtable td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
-table.eqtable th{color:#6b6f8a;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
-.check-box{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
-.check-box input{flex:1;min-width:120px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:1rem}
-#miskonResult{margin-top:12px;font-weight:600;min-height:1.4em}
-/* Game */
-.game-wrap{background:var(--navy);border-radius:18px;padding:24px;color:#fff}
-.game-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
-.level-btns{display:flex;gap:8px}
-.level-btns button{background:var(--navy2);color:#cfd2ea;border:none;padding:8px 14px;border-radius:8px;
-  font:600 .82rem 'Inter',sans-serif;cursor:pointer}
-.level-btns button.active{background:var(--amber);color:var(--navy)}
-.stat{font-size:.82rem;color:#cfd2ea}
-.stat b{color:var(--amber);font-size:1.05rem}
-#board{display:grid;gap:6px;margin:0 auto;max-width:460px}
-.tile{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;
-  font-weight:700;color:#fff;cursor:pointer;font-size:.85rem;user-select:none;
-  box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);transition:transform .1s}
-.tile.selected{outline:3px solid #fff;transform:scale(1.06)}
-.tile.matched{animation:pop .3s forwards}
-@keyframes pop{to{transform:scale(0);opacity:0}}
-.scaffold-overlay{position:fixed;inset:0;background:rgba(20,22,50,.7);display:none;align-items:center;
-  justify-content:center;z-index:50;padding:20px}
-.scaffold-overlay.show{display:flex}
-.scaffold-card{background:#fff;border-radius:16px;padding:28px;max-width:420px;text-align:center}
-.scaffold-card h3{margin-top:0;color:var(--coral)}
-.scaffold-visual{display:flex;justify-content:center;gap:10px;margin:16px 0}
-.scaffold-visual div{background:var(--cream);border:2px solid var(--teal);border-radius:10px;padding:10px 14px;font-weight:700}
-/* quiz */
-.qcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:18px}
-.qcard .qn{color:#6b6f8a;font-size:.8rem;font-weight:600;margin-bottom:6px}
-.opt{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:9px;
-  background:#fff;margin-top:8px;cursor:pointer;font-size:.95rem}
-.opt:hover{border-color:var(--teal)}
-.opt.chosen{border-color:var(--violet);background:#F4F2FE}
-.conf{display:flex;gap:8px;margin-top:10px}
-.conf button{flex:1;padding:8px;border-radius:7px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:.82rem}
-.conf button.chosen{background:var(--navy);color:#fff;border-color:var(--navy)}
-.result-banner{padding:16px 20px;border-radius:12px;margin-bottom:20px;font-weight:600}
-.result-ok{background:#E8F5E9;color:#2E7D32}
-.result-warn{background:#FFF3E0;color:#B45309}
-/* dashboard */
-.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
-.kpi .num{font-size:1.7rem;font-weight:700;color:var(--navy)}
-.kpi .lab{font-size:.78rem;color:#6b6f8a;margin-top:4px}
-@media(max-width:720px){.kpi-row{grid-template-columns:1fr 1fr}}
-canvas{max-width:100%}
-footer{background:var(--navy);color:#9ea3c4;text-align:center;padding:22px;font-size:.82rem}
-.empty{color:#6b6f8a;font-style:italic;padding:20px;text-align:center}
-select#studentSel{padding:8px 10px;border-radius:8px;border:1.5px solid var(--line)}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <nav id="mainNav">
   <span class="brand">MATCH-NUM</span>
+  <div class="nav-links">
   <button data-sec="beranda" class="active">Beranda</button>
   <button data-sec="petunjuk">Petunjuk</button>
   <button data-sec="materi">Modul Materi</button>
   <button data-sec="gim">Arena Gim</button>
   <button data-sec="tes">Tes Diagnostik</button>
   <button data-sec="dashboard">Dashboard Guru</button>
-  <span style="margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap">
-    <input id="studentNameInput" placeholder="Nama kamu..." style="padding:7px 10px;border-radius:8px;border:none;font-size:.85rem;width:130px">
+  </div>
+  <span class="nav-auth" style="margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap">
+    <span id="activeStudentName" class="student-active">Belum login</span>
+    <button id="studentLoginButton" type="button">Login Siswa</button>
+    <button id="studentRegisterButton" type="button">Daftar Siswa</button>
+    <button id="teacherLoginButton" type="button">Login Guru</button>
+    <button id="teacherStudentModeButton" type="button" hidden>Gunakan sebagai Siswa</button>
+    <button id="studentLogoutButton" type="button" hidden>Keluar</button>
     <span id="syncStatus" style="font-size:.72rem;color:#cfd2ea" title="Status sinkronisasi Firebase">●</span>
   </span>
 </nav>
@@ -148,10 +47,10 @@ select#studentSel{padding:8px 10px;border-radius:8px;border:1.5px solid var(--li
       </div>
       <div class="tiles-decor">
         <div class="mini-tile" style="background:hsl(0 72% 54%)">1/2</div>
-        <div class="mini-tile" style="background:hsl(51 72% 44%)">0.5</div>
+        <div class="mini-tile" style="background:hsl(51 72% 44%)">0,5</div>
         <div class="mini-tile" style="background:hsl(120 60% 62%)">50%</div>
         <div class="mini-tile" style="background:hsl(171 60% 54%)">1/4</div>
-        <div class="mini-tile" style="background:hsl(240 84% 44%)">0.75</div>
+        <div class="mini-tile" style="background:hsl(240 84% 44%)">0,75</div>
         <div class="mini-tile" style="background:hsl(309 72% 54%)">20%</div>
       </div>
     </div>
@@ -169,7 +68,7 @@ select#studentSel{padding:8px 10px;border-radius:8px;border:1.5px solid var(--li
     </div>
     <div class="card" style="margin-top:20px">
       <div class="badge">Tim Pengembang</div>
-      <p style="margin:0">Nur Naila Syam (Ketua) &nbsp;·&nbsp; Nur Faidah (Anggota 1) &nbsp;·&nbsp; Adelia Nuzul Qurnia Parenta (Anggota 2)</p>
+      <p style="margin:0">Rendi Setiawan Makmur (Ketua) &nbsp;·&nbsp; Tri Gatot Satriaji Gunar (Anggota 1) &nbsp;·&nbsp; Rahmat Hidayat (Anggota 2)</p>
       <p style="margin:6px 0 0;color:#6b6f8a;font-size:.9rem">Universitas Muhammadiyah Makassar — Aplikasi Web Interaktif Multiplatform</p>
     </div>
   </div>
@@ -185,7 +84,7 @@ select#studentSel{padding:8px 10px;border-radius:8px;border:1.5px solid var(--li
         <h3 style="margin-bottom:16px">Untuk Siswa</h3>
         <div class="stepline"><div class="stepdot">1</div><div><b>Pilih level</b><br><span style="color:#6b6f8a">Dasar, Menengah, atau Mahir di Arena Gim.</span></div></div>
         <div class="stepline"><div class="stepdot">2</div><div><b>Ketuk dua ubin bersebelahan</b><br><span style="color:#6b6f8a">untuk menukar posisinya.</span></div></div>
-        <div class="stepline"><div class="stepdot">3</div><div><b>Bentuk 3 ubin segaris</b><br><span style="color:#6b6f8a">yang <i>nilainya setara</i> — bentuknya boleh beda (pecahan, desimal, persen), asal nilainya sama.</span></div></div>
+        <div class="stepline"><div class="stepdot">3</div><div><b>Bentuk 3 ubin segaris</b><br><span style="color:#6b6f8a">dengan <i>nilai yang sama</i> — bentuk ubin boleh sama maupun berbeda, misalnya 1/2, 0,5, atau 50%.</span></div></div>
         <div class="stepline"><div class="stepdot">4</div><div><b>Perhatikan Pop-up Scaffolding</b><br><span style="color:#6b6f8a">jika muncul, artinya sistem mendeteksi pola miskonsepsi berulang — baca petunjuk visualnya sebelum lanjut.</span></div></div>
       </div>
       <div>
@@ -216,13 +115,13 @@ select#studentSel{padding:8px 10px;border-radius:8px;border:1.5px solid var(--li
       <h3 style="margin-top:0">Matriks Kesetaraan Bilangan</h3>
       <table class="eqtable">
         <tr><th>Kelompok</th><th>Pecahan</th><th>Desimal</th><th>Persentase</th></tr>
-        <tr><td>A — Setengah</td><td>1/2</td><td>0.5</td><td>50%</td></tr>
-        <tr><td>B — Seperempat</td><td>1/4</td><td>0.25</td><td>25%</td></tr>
-        <tr><td>C — Tiga Perempat</td><td>3/4</td><td>0.75</td><td>75%</td></tr>
-        <tr><td>D — Seperlima</td><td>1/5</td><td>0.2</td><td>20%</td></tr>
-        <tr><td>E — Dua Perlima</td><td>2/5</td><td>0.4</td><td>40%</td></tr>
-        <tr><td>F — Empat Perlima</td><td>4/5</td><td>0.8</td><td>80%</td></tr>
-        <tr><td>G — Sepersepuluh</td><td>1/10</td><td>0.1</td><td>10%</td></tr>
+        <tr><td>A — Setengah</td><td>1/2</td><td>0,5</td><td>50%</td></tr>
+        <tr><td>B — Seperempat</td><td>1/4</td><td>0,25</td><td>25%</td></tr>
+        <tr><td>C — Tiga Perempat</td><td>3/4</td><td>0,75</td><td>75%</td></tr>
+        <tr><td>D — Seperlima</td><td>1/5</td><td>0,2</td><td>20%</td></tr>
+        <tr><td>E — Dua Perlima</td><td>2/5</td><td>0,4</td><td>40%</td></tr>
+        <tr><td>F — Empat Perlima</td><td>4/5</td><td>0,8</td><td>80%</td></tr>
+        <tr><td>G — Sepersepuluh</td><td>1/10</td><td>0,1</td><td>10%</td></tr>
       </table>
     </div>
     <div class="card">
@@ -244,7 +143,7 @@ select#studentSel{padding:8px 10px;border-radius:8px;border:1.5px solid var(--li
 <section id="gim">
   <div class="wrap">
     <h2 class="section-title">Arena Gim MATCH-NUM</h2>
-    <p class="section-sub">Cocokkan 3 ubin segaris yang <b>nilainya setara</b> — bentuknya boleh beda-beda.</p>
+    <p class="section-sub">Cocokkan 3 ubin segaris dengan <b>nilai yang sama</b> — bentuk ubin boleh sama maupun berbeda (pecahan, desimal, persen).</p>
     <div class="game-wrap">
       <div class="game-top">
         <div class="level-btns" id="levelBtns">
@@ -259,7 +158,7 @@ select#studentSel{padding:8px 10px;border-radius:8px;border:1.5px solid var(--li
         </div>
       </div>
       <div id="board"></div>
-      <p style="text-align:center;color:#9ea3c4;font-size:.82rem;margin-top:14px">Sistem menyesuaikan level otomatis berdasarkan akurasi &amp; kecepatanmu (ZPD adaptif).</p>
+      <p style="text-align:center;color:#9ea3c4;font-size:.82rem;margin-top:14px">Sistem menyesuaikan level otomatis berdasarkan akurasi langkahmu (ZPD adaptif).</p>
     </div>
   </div>
 </section>
@@ -301,9 +200,19 @@ select#studentSel{padding:8px 10px;border-radius:8px;border:1.5px solid var(--li
     <div id="dashContent">
       <div class="kpi-row">
         <div class="kpi"><div class="num" id="kpiSessions">0</div><div class="lab">Sesi Gim</div></div>
-        <div class="kpi"><div class="num" id="kpiCompletion">0%</div><div class="lab">Ketuntasan Rata-rata</div></div>
+        <div class="kpi"><div class="num" id="kpiGameScore">0</div><div class="lab">Skor Rata-rata Gim</div></div>
+        <div class="kpi"><div class="num" id="kpiCompletion">0%</div><div class="lab">Akurasi Gim Rata-rata</div></div>
         <div class="kpi"><div class="num" id="kpiSpeed">0s</div><div class="lab">Waktu Jawab Rata-rata</div></div>
         <div class="kpi"><div class="num" id="kpiMiskon">0</div><div class="lab">Insiden Miskonsepsi</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <h3 style="margin-top:0">Riwayat Skor Gim</h3>
+        <div style="overflow-x:auto">
+          <table class="eqtable">
+            <thead><tr><th>Nama Siswa</th><th>Level</th><th>Skor</th><th>Akurasi</th></tr></thead>
+            <tbody id="gameStatsRows"></tbody>
+          </table>
+        </div>
       </div>
       <div class="grid2">
         <div class="card"><h3 style="margin-top:0">Kecepatan Respons per Soal</h3><canvas id="chartSpeed" height="220"></canvas></div>
@@ -320,496 +229,34 @@ select#studentSel{padding:8px 10px;border-radius:8px;border:1.5px solid var(--li
   </div>
 </section>
 
-<footer>MATCH-NUM &copy; 2026 — LEMM 2026 · Universitas Muhammadiyah Makassar. Data tersimpan lokal di perangkat ini.</footer>
+<footer>MATCH-NUM &copy; 2026 · Universitas Muhammadiyah Makassar. Skor tersinkron melalui Firebase Firestore. Nama dan hasil belajar hanya digunakan untuk keperluan pembelajaran dan penelitian ini.</footer>
 
-<script>
-/* ---------- Navigasi ---------- */
-const navBtns=[...document.querySelectorAll('#mainNav button')];
-function goto(sec){
-  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
-  document.getElementById(sec).classList.add('active');
-  navBtns.forEach(b=>b.classList.toggle('active', b.dataset.sec===sec));
-  window.scrollTo({top:0,behavior:'smooth'});
-  if(sec==='dashboard') renderDashboard();
-}
-navBtns.forEach(b=> b.dataset.sec && b.addEventListener('click',()=>goto(b.dataset.sec)));
-document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>goto(b.dataset.goto)));
-
-/* ---------- Storage helpers (lokal, hanya untuk nama siswa) ---------- */
-function load(key,fallback){ try{const v=localStorage.getItem(key); return v?JSON.parse(v):fallback;}catch(e){return fallback;} }
-function save(key,val){ try{localStorage.setItem(key,JSON.stringify(val));}catch(e){} }
-
-/* ---------- Firebase (Firestore) ---------- */
-// GANTI seluruh objek di bawah ini dengan config project Firebase kamu sendiri
-// (Firebase Console → Project settings → General → Your apps → SDK setup and configuration)
- const firebaseConfig = {
-    apiKey: "AIzaSyDOwm9lWi-uawFNyFY_WQWgK1GfexKDMFY",
-    authDomain: "match-num.firebaseapp.com",
-    projectId: "match-num",
-    storageBucket: "match-num.firebasestorage.app",
-    messagingSenderId: "223259986212",
-    appId: "1:223259986212:web:a8ba8689c54692cd81cbb1",
-    measurementId: "G-R39EHXG2S3"
-  };
-let db = null;
-let fbReady = false;
-try{
-  firebase.initializeApp(firebaseConfig);
-  db = firebase.firestore();
-  fbReady = true;
-}catch(e){ console.error('Firebase gagal diinisialisasi. Cek firebaseConfig.', e); }
-
-function setSyncStatus(state){
-  const el = document.getElementById('syncStatus');
-  if(!el) return;
-  if(state==='ok'){ el.style.color = '#8AC542'; el.title = 'Tersambung ke Firebase - data realtime aktif'; }
-  else if(state==='error'){ el.style.color = '#E76F51'; el.title = 'Gagal tersambung ke Firebase - cek firebaseConfig & koneksi internet'; }
-  else { el.style.color = '#cfd2ea'; el.title = 'Menyambungkan ke Firebase...'; }
-}
-
-/* ---------- Identitas siswa ---------- */
-const studentNameInput = document.getElementById('studentNameInput');
-studentNameInput.value = load('mn_studentName','');
-studentNameInput.addEventListener('input', ()=> save('mn_studentName', studentNameInput.value));
-function getStudentName(){
-  const v = (studentNameInput.value||'').trim();
-  return v || 'Anonim';
-}
-
-/* ---------- Kirim data ke Firestore ---------- */
-async function pushToFirestore(collectionName, data){
-  if(!fbReady){ console.warn('Firebase belum siap, data tidak terkirim ke server.'); return; }
-  try{
-    await db.collection(collectionName).add({
-      ...data,
-      studentName: getStudentName(),
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-  }catch(e){ console.error('Gagal mengirim data ke Firestore:', e); }
-}
-
-/* ---------- Dengarkan perubahan data secara realtime (dashboard guru) ---------- */
-function listenCollection(collectionName, targetArrName){
-  db.collection(collectionName).orderBy('createdAt','desc').limit(300)
-    .onSnapshot(
-      snap=>{
-        window[targetArrName] = snap.docs.map(d=>d.data());
-        setSyncStatus('ok');
-        const dashSec = document.getElementById('dashboard');
-        if(dashSec && dashSec.classList.contains('active')) renderDashboard();
-      },
-      err=>{ console.error('Snapshot error ('+collectionName+'):', err); setSyncStatus('error'); }
-    );
-}
-if(fbReady){
-  setSyncStatus('connecting');
-  listenCollection('gameStats','gameStats');
-  listenCollection('quizResults','quizResults');
-  listenCollection('miskonLog','miskonLog');
-} else {
-  setSyncStatus('error');
-}
-
-/* ---------- Modul Materi: cek miskonsepsi ---------- */
-function toNum(s){
-  s=s.trim().replace(',','.');
-  if(s.endsWith('%')) return parseFloat(s)/100;
-  if(s.includes('/')){ const [a,b]=s.split('/').map(Number); return a/b; }
-  return parseFloat(s);
-}
-function checkMiskon(){
-  const a=document.getElementById('mk1').value, b=document.getElementById('mk2').value;
-  const na=toNum(a), nb=toNum(b);
-  const box=document.getElementById('miskonResult');
-  if(isNaN(na)||isNaN(nb)){ box.style.color='var(--coral)'; box.textContent='Format belum dikenali — coba tulis seperti 0.5, 1/2, atau 50%.'; return; }
-  let msg;
-  if(Math.abs(na-nb)<1e-9) msg=`Setara! ${a} = ${b} = ${na}.`;
-  else msg=`${na>nb? a : b} lebih besar dari ${na>nb? b : a} (${na} vs ${nb}). Ingat: angka yang terlihat "lebih besar" secara tampilan tidak selalu bernilai lebih besar — itulah jebakan Whole Number Bias.`;
-  box.style.color='var(--teal)';
-  box.textContent=msg;
-}
-
-/* ---------- Arena Gim MATCH-NUM ---------- */
-const GROUPS=[
- {id:'A',frac:'1/2',dec:'0.5',pct:'50%',val:0.5},
- {id:'B',frac:'1/4',dec:'0.25',pct:'25%',val:0.25},
- {id:'C',frac:'3/4',dec:'0.75',pct:'75%',val:0.75},
- {id:'D',frac:'1/5',dec:'0.2',pct:'20%',val:0.2},
- {id:'E',frac:'2/5',dec:'0.4',pct:'40%',val:0.4},
- {id:'F',frac:'4/5',dec:'0.8',pct:'80%',val:0.8},
- {id:'G',frac:'1/10',dec:'0.1',pct:'10%',val:0.1},
-];
-/* 21 warna yang benar-benar berbeda (hue disebar merata di roda warna, saturasi & lightness
-   diselang-seling) supaya setiap ubin tampak jelas berbeda satu sama lain. */
-function makeDistinctPalette(n){
-  const colors=[];
-  const sats=[72,60,84];
-  const lits=[54,44,62];
-  for(let i=0;i<n;i++){
-    const hue=Math.round((360/n)*i);
-    const s=sats[i%3], l=lits[Math.floor(i/3)%3];
-    colors.push(`hsl(${hue} ${s}% ${l}%)`);
-  }
-  return colors;
-}
-const TILE_COLORS=makeDistinctPalette(21);
-const FORM_ORDER=['frac','dec','pct'];
-function colorFor(groupId, form){
-  const gi=GROUPS.findIndex(g=>g.id===groupId);
-  const fi=FORM_ORDER.indexOf(form);
-  return TILE_COLORS[gi*3+fi];
-}
-const LEVELS={Dasar:{n:4,size:6},Menengah:{n:6,size:7},Mahir:{n:7,size:8}};
-let curLevel='Dasar', size=6, board=[], selected=null, score=0, swaps=0, goodSwaps=0, wrongStreak=0;
-let gameStats = []; // diisi realtime dari Firestore koleksi 'gameStats'
-let miskonLog = []; // diisi realtime dari Firestore koleksi 'miskonLog'
-let quizResults = []; // diisi realtime dari Firestore koleksi 'quizResults'
-
-function randTile(nGroups){
-  const g=GROUPS[Math.floor(Math.random()*nGroups)];
-  const forms=['frac','dec','pct'];
-  const f=forms[Math.floor(Math.random()*3)];
-  return {group:g.id, form:f, label:g[f], color:colorFor(g.id,f)};
-}
-function setLevel(lvl){
-  curLevel=lvl; size=LEVELS[lvl].size;
-  document.querySelectorAll('#levelBtns button').forEach(b=>b.classList.toggle('active', b.dataset.lvl===lvl));
-  document.getElementById('adaptVal').textContent=lvl;
-  initBoard();
-}
-document.querySelectorAll('#levelBtns button').forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.lvl)));
-
-function initBoard(){
-  const n=LEVELS[curLevel].n;
-  board=[];
-  for(let i=0;i<size*size;i++) board.push(randTile(n));
-  score=0; swaps=0; goodSwaps=0; wrongStreak=0;
-  ensurePlayableBoard();
-  updateStats(); renderBoard();
-}
-function hasPossibleMove(){
-  const n=LEVELS[curLevel].n;
-  for(let r=0;r<size;r++) for(let c=0;c<size;c++){
-    const i=idx(r,c);
-    // try swap right
-    if(c<size-1){
-      const j=idx(r,c+1);
-      [board[i],board[j]]=[board[j],board[i]];
-      const m=findMatches();
-      [board[i],board[j]]=[board[j],board[i]];
-      if(m.size>0) return true;
-    }
-    // try swap down
-    if(r<size-1){
-      const j=idx(r+1,c);
-      [board[i],board[j]]=[board[j],board[i]];
-      const m=findMatches();
-      [board[i],board[j]]=[board[j],board[i]];
-      if(m.size>0) return true;
-    }
-  }
-  return false;
-}
-function ensurePlayableBoard(){
-  const n=LEVELS[curLevel].n;
-  let guard=0;
-  while(!hasPossibleMove() && guard<200){
-    board=board.map(()=>randTile(n));
-    // clear any accidental instant matches from the reshuffle
-    let m=findMatches(), g2=0;
-    while(m.size>0 && g2<10){
-      m.forEach(mi=> board[mi]=randTile(n));
-      m=findMatches(); g2++;
-    }
-    guard++;
-  }
-}
-function renderBoard(){
-  const el=document.getElementById('board');
-  el.style.gridTemplateColumns=`repeat(${size},1fr)`;
-  el.innerHTML='';
-  board.forEach((t,i)=>{
-    const d=document.createElement('div');
-    d.className='tile'+(selected===i?' selected':'');
-    d.style.background=t.color;
-    d.textContent=t.label;
-    d.dataset.i=i;
-    d.addEventListener('click',()=>onTileClick(i));
-    el.appendChild(d);
-  });
-}
-function idx(r,c){ return r*size+c; }
-function onTileClick(i){
-  if(selected===null){ selected=i; renderBoard(); return; }
-  if(selected===i){ selected=null; renderBoard(); return; }
-  const r1=Math.floor(selected/size), c1=selected%size, r2=Math.floor(i/size), c2=i%size;
-  const adjacent = (Math.abs(r1-r2)+Math.abs(c1-c2))===1;
-  if(!adjacent){ selected=i; renderBoard(); return; }
-  // try swap
-  [board[selected],board[i]]=[board[i],board[selected]];
-  const matches=findMatches();
-  swaps++;
-  if(matches.size>0){
-    goodSwaps++; wrongStreak=0;
-    score += matches.size*10;
-    matches.forEach(mi=> board[mi]=randTile(LEVELS[curLevel].n));
-    resolveCascades();
-    if(!hasPossibleMove()){
-      ensurePlayableBoard();
-      showRefreshNotice();
-    }
-  } else {
-    // revert swap - not a valid match
-    [board[selected],board[i]]=[board[i],board[selected]];
-    wrongStreak++;
-    if(wrongStreak>=3){
-      showScaffold();
-      wrongStreak=0;
-      logMiskon();
-    }
-  }
-  selected=null;
-  updateStats(); renderBoard(); maybeAdapt();
-}
-function findMatches(){
-  const m=new Set();
-  for(let r=0;r<size;r++) for(let c=0;c<size-2;c++){
-    const a=idx(r,c),b=idx(r,c+1),cc=idx(r,c+2);
-    if(board[a].group===board[b].group && board[b].group===board[cc].group){ m.add(a);m.add(b);m.add(cc); }
-  }
-  for(let c=0;c<size;c++) for(let r=0;r<size-2;r++){
-    const a=idx(r,c),b=idx(r+1,c),cc=idx(r+2,c);
-    if(board[a].group===board[b].group && board[b].group===board[cc].group){ m.add(a);m.add(b);m.add(cc); }
-  }
-  return m;
-}
-function resolveCascades(){
-  let m=findMatches(), guard=0;
-  while(m.size>0 && guard<10){
-    score += m.size*5;
-    m.forEach(mi=> board[mi]=randTile(LEVELS[curLevel].n));
-    m=findMatches(); guard++;
-  }
-}
-function updateStats(){
-  document.getElementById('scoreVal').textContent=score;
-  document.getElementById('accVal').textContent = swaps? Math.round(goodSwaps/swaps*100)+'%' : '—';
-}
-function maybeAdapt(){
-  if(swaps>0 && swaps%8===0){
-    const acc=goodSwaps/swaps;
-    const order=['Dasar','Menengah','Mahir'];
-    let idxL=order.indexOf(curLevel);
-    if(acc>0.7 && idxL<2) idxL++;
-    else if(acc<0.35 && idxL>0) idxL--;
-    const newLvl=order[idxL];
-    if(newLvl!==curLevel) setLevel(newLvl);
-    recordSession();
-  }
-}
-function recordSession(){
-  pushToFirestore('gameStats', {level:curLevel, score, accuracy: swaps? Math.round(goodSwaps/swaps*100):0, ts:Date.now()});
-}
-function logMiskon(){
-  pushToFirestore('miskonLog', {ts:Date.now(), type:'Whole Number Bias'});
-}
-function showScaffold(){
-  const eg = GROUPS[Math.floor(Math.random()*GROUPS.length)];
-  document.getElementById('scaffoldText').innerHTML =
-    `Beberapa percobaanmu belum menemukan pasangan yang <b>setara nilainya</b>. Ingat: bentuk boleh beda, tapi nilainya harus sama persis. Contoh kelompok yang setara:`;
-  document.getElementById('scaffoldVisual').innerHTML =
-    `<div>${eg.frac}</div><div>${eg.dec}</div><div>${eg.pct}</div>`;
-  document.getElementById('scaffoldOverlay').classList.add('show');
-}
-function closeScaffold(){ document.getElementById('scaffoldOverlay').classList.remove('show'); }
-let refreshTimer=null;
-function showRefreshNotice(){
-  let el=document.getElementById('refreshNotice');
-  if(!el){
-    el=document.createElement('div');
-    el.id='refreshNotice';
-    el.style.cssText='text-align:center;color:var(--amber);font-size:.82rem;margin-top:10px;font-weight:600;min-height:1.2em';
-    document.querySelector('.game-wrap').appendChild(el);
-  }
-  el.textContent='Tidak ada pasangan setara lagi yang mungkin — ubin diperbarui otomatis.';
-  clearTimeout(refreshTimer);
-  refreshTimer=setTimeout(()=>{ el.textContent=''; }, 2500);
-}
-setLevel('Dasar');
-
-/* ---------- Tes Diagnostik (Two-Tier) ---------- */
-const QUESTIONS=[
- {q:'Manakah yang lebih besar?', opts:['0,25','0,5'], correct:1, misconception:'Whole Number Bias pada desimal'},
- {q:'1/4 setara dengan persentase berapa?', opts:['14%','25%','40%'], correct:1, misconception:'Kesalahan konversi pecahan-persen'},
- {q:'Manakah yang senilai dengan 0,75?', opts:['3/4','7/5','75/1000'], correct:0, misconception:'Kesalahan interpretasi desimal'},
- {q:'Manakah yang lebih besar?', opts:['1/5','1/10'], correct:0, misconception:'Whole Number Bias pada pecahan (penyebut besar dikira nilai besar)'},
- {q:'40% setara dengan pecahan berikut, kecuali...', opts:['2/5','4/10','4/100'], correct:2, misconception:'Kesalahan konversi persen-pecahan'},
-];
-let quizMode=null, quizAnswers=[], quizStart=0, qIndex=0;
-function startQuiz(mode){
-  quizMode=mode; quizAnswers=[]; qIndex=0;
-  document.getElementById('quizArea').innerHTML='';
-  renderQuestion();
-}
-function renderQuestion(){
-  quizStart=Date.now();
-  const area=document.getElementById('quizArea');
-  if(qIndex>=QUESTIONS.length){ finishQuiz(); return; }
-  const qd=QUESTIONS[qIndex];
-  const div=document.createElement('div');
-  div.className='qcard';
-  div.innerHTML=`<div class="qn">Soal ${qIndex+1} dari ${QUESTIONS.length} — ${quizMode==='pretest'?'Pretest':'Posttest'}</div>
-    <div style="font-weight:600;margin-bottom:6px">${qd.q}</div>
-    <div class="optlist"></div>
-    <div style="margin-top:14px;font-size:.85rem;color:#6b6f8a">Seberapa yakin kamu?</div>
-    <div class="conf">
-      <button data-c="Rendah">Kurang yakin</button>
-      <button data-c="Sedang">Cukup yakin</button>
-      <button data-c="Tinggi">Sangat yakin</button>
+<div id="studentLoginOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="studentLoginTitle">
+  <form id="studentLoginForm" class="auth-card">
+    <h3 id="studentLoginTitle">Login Siswa</h3>
+    <p id="studentLoginDescription">Masuk dengan akun Email/Password Firebase.</p>
+    <div id="studentNameField" hidden>
+      <label for="studentDisplayName">Nama Lengkap</label>
+      <input id="studentDisplayName" name="studentDisplayName" type="text" autocomplete="name" maxlength="100">
     </div>
-    <div style="margin-top:14px;text-align:right"><button class="btn btn-primary" id="nextQ" disabled>Lanjut</button></div>`;
-  area.innerHTML=''; area.appendChild(div);
-  const optlist=div.querySelector('.optlist');
-  let chosenOpt=null, chosenConf=null;
-  qd.opts.forEach((o,i)=>{
-    const b=document.createElement('button');
-    b.className='opt'; b.textContent=o;
-    b.addEventListener('click',()=>{
-      optlist.querySelectorAll('.opt').forEach(x=>x.classList.remove('chosen'));
-      b.classList.add('chosen'); chosenOpt=i; tryEnable();
-    });
-    optlist.appendChild(b);
-  });
-  div.querySelectorAll('.conf button').forEach(cb=>{
-    cb.addEventListener('click',()=>{
-      div.querySelectorAll('.conf button').forEach(x=>x.classList.remove('chosen'));
-      cb.classList.add('chosen'); chosenConf=cb.dataset.c; tryEnable();
-    });
-  });
-  function tryEnable(){ document.getElementById('nextQ').disabled = !(chosenOpt!==null && chosenConf); }
-  document.getElementById('nextQ').addEventListener('click',()=>{
-    const timeSec=(Date.now()-quizStart)/1000;
-    const correct = chosenOpt===qd.correct;
-    quizAnswers.push({q:qIndex, correct, confidence:chosenConf, timeSec, misconception: !correct? qd.misconception : null});
-    if(!correct) logMiskon();
-    qIndex++; renderQuestion();
-  });
-}
-function finishQuiz(){
-  const area=document.getElementById('quizArea');
-  const correctCount=quizAnswers.filter(a=>a.correct).length;
-  const avgTime=(quizAnswers.reduce((s,a)=>s+a.timeSec,0)/quizAnswers.length).toFixed(1);
-  const pct=Math.round(correctCount/QUESTIONS.length*100);
-  const banner=pct>=60?'result-ok':'result-warn';
-  area.innerHTML=`<div class="result-banner ${banner}">Hasil ${quizMode==='pretest'?'Pretest':'Posttest'}: ${correctCount}/${QUESTIONS.length} benar (${pct}%) — rata-rata waktu jawab ${avgTime} detik.</div>`;
-  pushToFirestore('quizResults', {mode:quizMode, score:pct, answers:quizAnswers, ts:Date.now()});
-}
+    <label for="studentEmail">Email</label>
+    <input id="studentEmail" name="studentEmail" type="email" autocomplete="username" required>
+    <label for="studentCredential">Kata Sandi</label>
+    <input id="studentCredential" name="studentCredential" type="password" autocomplete="current-password" required>
+    <div id="studentConfirmPasswordField" hidden>
+      <label for="studentConfirmPassword">Konfirmasi Kata Sandi</label>
+      <input id="studentConfirmPassword" name="studentConfirmPassword" type="password" autocomplete="new-password">
+    </div>
+    <div id="studentLoginError" class="auth-error" role="alert"></div>
+    <div class="auth-actions">
+      <button class="btn" type="button" id="cancelStudentLogin">Batal</button>
+      <button class="btn btn-primary" type="submit" id="studentSubmitButton">Masuk</button>
+    </div>
+    <button class="btn btn-outline" style="width:100%;margin-top:10px" type="button" id="toggleStudentAuthMode">Belum punya akun? Daftar</button>
+    <button class="btn" style="width:100%;margin-top:6px;background:none;color:#6b6f8a;text-decoration:underline" type="button" id="forgotPassword">Lupa kata sandi?</button>
+  </form>
+</div>
 
-/* ---------- Dashboard Guru ---------- */
-let charts={};
-function populateStudentSel(names){
-  const sel=document.getElementById('studentSel');
-  const prev=sel.value;
-  sel.innerHTML='<option value="__all__">Semua siswa</option>' +
-    names.sort().map(n=>`<option value="${n}">${n}</option>`).join('');
-  if(names.includes(prev)) sel.value=prev;
-}
-function renderDashboard(){
-  document.getElementById('dashSyncNote').textContent = fbReady? '(tersambung)' : '(offline - cek firebaseConfig)';
-  const allNames = new Set([
-    ...gameStats.map(g=>g.studentName),
-    ...quizResults.map(q=>q.studentName),
-    ...miskonLog.map(m=>m.studentName)
-  ].filter(Boolean));
-  populateStudentSel([...allNames]);
-  const filterName = document.getElementById('studentSel').value;
-  const byStudent = arr => filterName==='__all__' ? arr : arr.filter(x=>x.studentName===filterName);
-
-  const gameStatsL = byStudent(gameStats);
-  const quizResultsF = byStudent(quizResults);
-  const miskonL = byStudent(miskonLog);
-  const hasData = gameStatsL.length || quizResultsF.length || miskonL.length;
-  document.getElementById('dashEmpty').style.display = hasData? 'none':'block';
-  document.getElementById('dashContent').style.display = hasData? 'block':'none';
-  if(!hasData) return;
-
-  document.getElementById('kpiSessions').textContent = gameStatsL.length;
-  const avgAcc = gameStatsL.length? Math.round(gameStatsL.reduce((s,g)=>s+g.accuracy,0)/gameStatsL.length):0;
-  document.getElementById('kpiCompletion').textContent = avgAcc+'%';
-  const allTimes = quizResultsF.flatMap(r=>r.answers.map(a=>a.timeSec));
-  const avgSpeed = allTimes.length? (allTimes.reduce((a,b)=>a+b,0)/allTimes.length).toFixed(1):'0';
-  document.getElementById('kpiSpeed').textContent = avgSpeed+'s';
-  document.getElementById('kpiMiskon').textContent = miskonL.length;
-
-  // speed per question
-  const perQ = QUESTIONS.map((q,i)=>{
-    const ts = quizResultsF.flatMap(r=>r.answers.filter(a=>a.q===i).map(a=>a.timeSec));
-    return ts.length? (ts.reduce((a,b)=>a+b,0)/ts.length) : 0;
-  });
-  drawChart('chartSpeed','bar',{
-    labels: QUESTIONS.map((q,i)=>'Soal '+(i+1)),
-    datasets:[{label:'Waktu rata-rata (detik)', data:perQ, backgroundColor:'#2A9D8F'}]
-  });
-
-  // misconception mapping (by type across quiz + game WNB)
-  const typeCounts={};
-  quizResultsF.forEach(r=> r.answers.forEach(a=>{ if(a.misconception) typeCounts[a.misconception]=(typeCounts[a.misconception]||0)+1; }));
-  const wnbGame = miskonL.filter(m=>m.type==='Whole Number Bias').length - quizResultsF.flatMap(r=>r.answers).filter(a=>a.misconception && a.misconception.includes('Whole Number Bias')).length;
-  if(wnbGame>0) typeCounts['Whole Number Bias (Arena Gim)']=wnbGame;
-  const labels=Object.keys(typeCounts).length? Object.keys(typeCounts):['Belum ada data'];
-  const data=Object.keys(typeCounts).length? Object.values(typeCounts):[1];
-  drawChart('chartMiskon','doughnut',{
-    labels, datasets:[{data, backgroundColor:['#E76F51','#F2A93B','#7B6EF6','#3FA7D6','#8AC542']}]
-  });
-
-  // pre vs post
-  const pre = quizResultsF.filter(r=>r.mode==='pretest');
-  const post = quizResultsF.filter(r=>r.mode==='posttest');
-  const avgPre = pre.length? Math.round(pre.reduce((s,r)=>s+r.score,0)/pre.length):0;
-  const avgPost = post.length? Math.round(post.reduce((s,r)=>s+r.score,0)/post.length):0;
-  drawChart('chartPrePost','bar',{
-    labels:['Pretest','Posttest'],
-    datasets:[{label:'Skor rata-rata (%)', data:[avgPre,avgPost], backgroundColor:['#F2A93B','#2A9D8F']}]
-  }, true);
-}
-function drawChart(id,type,data,horizontal){
-  const ctx=document.getElementById(id).getContext('2d');
-  if(charts[id]) charts[id].destroy();
-  charts[id]=new Chart(ctx,{type, data, options:{
-    indexAxis: horizontal? 'y':'x',
-    plugins:{legend:{display:type==='doughnut'}},
-    scales: type==='doughnut'? {} : {y:{beginAtZero:true}}
-  }});
-}
-async function deleteAllDocs(collectionName){
-  const snap = await db.collection(collectionName).get();
-  const batchArr=[]; let batch=db.batch(); let n=0;
-  snap.docs.forEach(doc=>{
-    batch.delete(doc.ref); n++;
-    if(n%400===0){ batchArr.push(batch); batch=db.batch(); }
-  });
-  batchArr.push(batch);
-  for(const b of batchArr) await b.commit();
-}
-async function resetData(){
-  if(!fbReady){ alert('Firebase belum tersambung, tidak bisa menghapus data server.'); return; }
-  const filterName = document.getElementById('studentSel').value;
-  const msg = filterName==='__all__'
-    ? 'Hapus SEMUA data seluruh siswa dari server Firebase? Tindakan ini tidak bisa dibatalkan.'
-    : `Hapus semua data milik "${filterName}" dari server Firebase? Tindakan ini tidak bisa dibatalkan.`;
-  if(!confirm(msg)) return;
-  try{
-    if(filterName==='__all__'){
-      await Promise.all([deleteAllDocs('gameStats'), deleteAllDocs('quizResults'), deleteAllDocs('miskonLog')]);
-    } else {
-      for(const col of ['gameStats','quizResults','miskonLog']){
-        const snap = await db.collection(col).where('studentName','==',filterName).get();
-        await Promise.all(snap.docs.map(d=>d.ref.delete()));
-      }
-    }
-    // gameStats/quizResults/miskonLog akan otomatis diperbarui lewat listener realtime
-  }catch(e){ console.error(e); alert('Gagal menghapus data: '+e.message); }
-}
-</script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
